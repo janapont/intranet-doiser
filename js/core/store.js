@@ -38,7 +38,7 @@ D.store = (function () {
   function cargar() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { state = JSON.parse(raw); return state; }
+      if (raw) { state = JSON.parse(raw); if (!state.ghl) { D.ghl.generar(state); guardar(); } return state; }
     } catch (e) { /* ignorado */ }
     return reiniciar();
   }
@@ -46,6 +46,7 @@ D.store = (function () {
   function reiniciar() {
     state = vacio();
     D.demo.generar(state);
+    D.ghl.generar(state);
     guardar();
     return state;
   }
@@ -250,5 +251,26 @@ D.ops = (function () {
     };
   }
 
-  return { registrarLlamada, invalidar, reabrir, guardarDatos, enviar, avisoProveedor, anularEnvio, invalidarEnvio, bienvenida, transcribir, mensajeProveedor, textoWhatsApp };
+  // Una oportunidad de GoHighLevel llega a «Enviar lead a la intranet»: se crea el lead.
+  // Si trae todo lo necesario queda listo para enviar a proveedores; si no, se avisa de lo que falta.
+  function desdeGHL(op) {
+    const lead = D.ingest.recibir('ghl', D.ghl.payload(op, st()), st());
+    lead.responsable = st().config.usuario;
+    const s = D.store.servicio(lead.servicio);
+    const faltan = s ? D.matching.faltanObligatorios(lead, s) : ['Servicio'];
+    if (!faltan.length) {
+      lead.estado = 'cualificado'; lead.cualificado = lead.creado;
+      log(lead, 'Cualificado en GoHighLevel: pasa directo a la selección de proveedores');
+    } else {
+      lead.avisos = (lead.avisos || []).concat('Falta: ' + faltan.join(', '));
+      log(lead, 'Llega de GoHighLevel con datos pendientes: ' + faltan.join(', '));
+    }
+    st().leads.unshift(lead);
+    op.intranetId = lead.id;
+    st().ghl.enviados = (st().ghl.enviados || 0) + 1;
+    D.store.guardar();
+    return { lead, faltan };
+  }
+
+  return { desdeGHL, registrarLlamada, invalidar, reabrir, guardarDatos, enviar, avisoProveedor, anularEnvio, invalidarEnvio, bienvenida, transcribir, mensajeProveedor, textoWhatsApp };
 })();

@@ -49,3 +49,14 @@ docs/integracion.md   Cómo pasar de este prototipo a producción dentro de la i
 ```
 
 El motor (`engine/`) no depende de las pantallas ni del almacenamiento. Por eso puede reutilizarse tal cual o traducirse a PHP en el servidor.
+
+## GoHighLevel → intranet (simulado, v0.6)
+
+Pantalla «GoHighLevel»: el pipeline GESTOR DE LEADS con sus 8 etapas y los campos personalizados
+(Provincia, Categoria, Tipo de cliente, Tamaño) y las preguntas de cada servicio. Al mover una
+oportunidad a «Enviar lead a la intranet», se simula el webhook del workflow de GoHighLevel
+(`js/data/ghl.js` → `D.ingest` lector `ghl`) y el lead se crea en la intranet: si trae todo, queda
+en «Por enviar»; si no, con un aviso de lo que falta.
+
+En producción: workflow de GoHighLevel con disparador «Pipeline stage changed» → acción «Webhook»
+a `/gestor/api/webhook/ghl`, que crea el lead (y la fila en Contacto_Lead mientras convivan).

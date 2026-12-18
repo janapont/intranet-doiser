@@ -11,7 +11,7 @@ D.views.resumen = {
     const bars = (pares, total, color) => `<div class="bars">${pares.map(([k, v]) =>
       `<div class="b"><span>${k}</span><span class="meter"><i style="width:${total ? (100 * v / total).toFixed(0) : 0}%;${color ? 'background:' + color : ''}"></i></span><span class="r">${v}</span></div>`).join('')}</div>`;
 
-    const porFuente = ['meta', 'web', 'google'].map(f => [{ meta: 'Meta', web: 'Web', google: 'Google Ads' }[f], delMes.filter(l => l.fuente === f).length]);
+    const porFuente = ['meta', 'ghl', 'web', 'google'].map(f => [{ meta: 'Meta', ghl: 'GoHighLevel', web: 'Web', google: 'Google Ads' }[f], delMes.filter(l => l.fuente === f).length]);
     const porServ = st.servicios.map(s => [s.nombre, validos.filter(x => x.l.servicio === s.id).reduce((a, x) => a + x.e.precio, 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const maxServ = Math.max(1, ...porServ.map(x => x[1]));
     const motivos = {};

@@ -9,7 +9,7 @@ D.ui = {
     const c = { azul: 'blue', rojo: 'red', ambar: 'amber', violeta: 'violet', verde: 'green', gris: 'grey' }[x.color];
     return `<span class="pill p-${c}">${x.label}</span>`;
   },
-  fuente(f) { return `<span class="tag">${{ web: 'Web', meta: 'Meta', google: 'Google', manual: 'Manual' }[f] || f}</span>`; },
+  fuente(f) { return `<span class="tag">${{ web: 'Web', meta: 'Meta', google: 'Google', ghl: 'GoHighLevel', manual: 'Manual' }[f] || f}</span>`; },
   iniciales(l) { return ((l.contacto.nombre[0] || '') + (l.contacto.apellidos[0] || '')).toUpperCase() || '?'; },
   toast(msg) {
     document.querySelectorAll('.toast').forEach(x => x.remove());
@@ -28,7 +28,7 @@ D.ui = {
 };
 D.act.cerrarModal = () => D.ui.cerrarModal();
 
-D.nav = [['resumen', 'Inicio'], ['bandeja', 'Leads'], ['entrada', 'Nuevo lead'], ['proveedores', 'Proveedores'], ['facturacion', 'Facturación'], ['config', 'Ajustes']];
+D.nav = [['resumen', 'Inicio'], ['bandeja', 'Leads'], ['entrada', 'Nuevo lead'], ['ghl', 'GoHighLevel'], ['proveedores', 'Proveedores'], ['facturacion', 'Facturación'], ['config', 'Ajustes']];
 
 D.go = function (hash) { if (location.hash === hash) D.render(); else location.hash = hash; };
 

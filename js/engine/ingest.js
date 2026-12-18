@@ -105,7 +105,28 @@ D.ingest = (function () {
     return l;
   }
 
-  const LECTORES = { web: desdeWeb, meta: desdeMeta, google: desdeGoogle };
+  // Webhook de un workflow de GoHighLevel (lead ya tratado por el equipo en el pipeline).
+  // Los campos personalizados llegan por su nombre; las preguntas del servicio, por su texto.
+  function desdeGHL(p, servicios) {
+    const l = base('ghl', p);
+    l.campana = p.opportunity_source || p.pipeline_name || 'GoHighLevel';
+    l.servicio = servicioDesdeTexto(p['Categoria'] || p.opportunity_source || '', servicios);
+    l.contacto = { nombre: p.first_name || '', apellidos: p.last_name || '', telefono: u.telefono(p.phone), email: (p.email || '').trim().toLowerCase() };
+    l.empresa = { nombre: p.company_name || '', tipoCliente: tipoCliente(p['Tipo de cliente']), provincia: provinciaValida(p['Provincia']), poblacion: p.city || '', tamano: p['Tamaño'] || '' };
+    const s = servicios.find(x => x.id === l.servicio);
+    if (s) for (const q of s.preguntas) {
+      const v = p[q.label];
+      if (v !== undefined && v !== '') l.respuestas[q.id] = q.tipo === 'number' ? Number(v) || '' : v;
+    }
+    l.comentario = p['Notas'] || '';
+    l.ghl = { contactId: p.contact_id, etapa: p.pipleline_stage };
+    l.contactado = true; // ya lo ha llamado el equipo en GoHighLevel
+    l.creado = new Date().toISOString();
+    l.utm = { source: 'facebook', medium: 'paid', campaign: l.campana };
+    return l;
+  }
+
+  const LECTORES = { web: desdeWeb, meta: desdeMeta, google: desdeGoogle, ghl: desdeGHL };
 
   // Punto de entrada único: normaliza, detecta duplicados y avisa de datos que faltan.
   function recibir(fuente, payload, state) {
@@ -128,4 +149,4 @@ D.ingest = (function () {
   return { recibir, servicioDesdeTexto, LECTORES };
 })();
 
-D.FUENTES = { web: 'Web doiser.com', meta: 'Meta (Facebook/Instagram)', google: 'Google Ads', manual: 'Alta manual' };
+D.FUENTES = { web: 'Web doiser.com', meta: 'Meta (Facebook/Instagram)', google: 'Google Ads', ghl: 'GoHighLevel', manual: 'Alta manual' };
