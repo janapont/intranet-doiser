@@ -29,6 +29,7 @@ D.views.lead = {
           <button class="btn no" data-action="leadLlamada" data-r="no_contesta"><i>✕</i>No contesta</button>
           <button class="btn later" data-action="leadLlamada" data-r="mas_tarde"><i>◷</i>Más tarde</button>
         </div>
+        <details class="transcript" style="margin:12px 0 0"><summary>Guion</summary><div class="tx">${D.agente.guion(l).map(x => `<p>${u.esc(x)}</p>`).join('')}</div></details>
         <input id="notaLlamada" placeholder="Nota (opcional)" style="margin-top:12px">
         ${D.views.lead.descartar()}
       </div>` : '';
@@ -76,7 +77,7 @@ D.views.lead = {
     }
 
     // Lateral: actividad
-    const actividad = `<div class="card"><h2>Actividad</h2>
+    const actividad = D.views.lead.chat(l) + `<div class="card"><h2>Actividad</h2>
       ${l.mensajes.map(m => `<div class="wa">${u.esc(m.texto)}<span class="t">WhatsApp · ${u.fechaHora(m.fecha)}</span></div>`).join('')}
       <ul class="feed">${l.historial.slice().reverse().filter(h => !h.texto.startsWith('Aviso')).slice(0, 12).map(h => `<li>${u.esc(h.texto)}<span class="t">${u.fechaHora(h.fecha)}${h.usuario ? ' · ' + u.esc(h.usuario) : ''}</span></li>`).join('')}</ul></div>`;
 
@@ -262,3 +263,34 @@ D.views.lead.trasCualificar = function (l) {
   const ev = D.matching.evaluar(l, st);
   if (ev.seleccion.length) { D.ops.enviar(l, ev.seleccion); l.historial.push({ fecha: new Date().toISOString(), texto: 'Envío automático' }); D.store.guardar(); }
 };
+
+// Conversación de WhatsApp con el asistente. Los botones de «Simular» hacen de cliente en la demo.
+D.views.lead.chat = function (l) {
+  const u = D.u, a = l.agente;
+  if (!a) return '';
+  const [t, c] = a.estado === 'seguimiento' ? ['Seguimiento', 'blue'] : D.agente.ESTADOS[a.estado];
+  const vivo = ['esperando', 'conversando', 'seguimiento'].includes(a.estado);
+  const burbuja = m => `<div class="msg ${m.de}">${u.esc(m.texto).replace(/\n/g, '<br>')}<span class="t">${m.de === 'equipo' ? u.esc(m.usuario || '') + ' · ' : m.de === 'doiser' ? 'Asistente · ' : ''}${u.fechaHora(m.fecha).split(' ')[1] || ''}</span></div>`;
+  return `<div class="card chat-card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">WhatsApp</h2><span class="pill p-${c}">${t}</span></div>
+    ${a.resumen ? `<div class="resumen"><div class="row" style="justify-content:space-between"><b>Resumen</b><span class="score">${a.puntuacion}/100</span></div>${u.esc(a.resumen)}</div>` : ''}
+    <div class="chat" id="chat">${l.chat.map(burbuja).join('')}</div>
+    ${a.estado === 'humano' || a.estado === 'sin_respuesta' ? `<div class="row chat-in"><input id="waEquipo" placeholder="Escribir como ${u.esc(D.store.get().config.usuario)}…" data-enter="waEquipo"><button class="btn primary" data-action="waEquipo">Enviar</button></div>` : ''}
+    ${vivo ? `<div class="sim"><span class="sub">Simular cliente</span>
+      <div class="row"><button class="btn" data-action="waSimular">Responde</button><button class="btn" data-action="waSilencio">No contesta</button>${a.estado !== 'seguimiento' ? '<button class="btn" data-action="waPersona">Pide una persona</button>' : ''}</div>
+      <div class="row chat-in"><input id="waCliente" placeholder="Escribir como cliente…" data-enter="waCliente"><button class="btn" data-action="waCliente">↵</button></div></div>` : ''}
+    ${l.estado === 'enviado' && !l.seguimiento && a.estado !== 'seguimiento' ? '<button class="btn ghost" style="margin-top:8px" data-action="waSeguimiento">Enviar seguimiento de 7 días</button>' : ''}
+    ${l.seguimiento ? `<div class="sub" style="margin-top:8px">Seguimiento: ${l.seguimiento.contrato ? 'ha contratado con ' + u.esc(D.store.proveedor(l.seguimiento.contrato).nombre) : 'aún no ha contratado'}</div>` : ''}
+  </div>`;
+};
+D.views.lead.trasChat = function (l) {
+  D.views.lead.trasCualificar(l);
+  D.render();
+  const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;
+};
+D.act.waSimular = () => { const l = D.store.lead(D.views.lead.id()); D.agente.recibir(l, D.agente.respuestaSimulada(l)); D.views.lead.trasChat(l); };
+D.act.waSilencio = () => { const l = D.store.lead(D.views.lead.id()); D.agente.sinRespuesta(l); D.views.lead.trasChat(l); };
+D.act.waPersona = () => { const l = D.store.lead(D.views.lead.id()); D.agente.recibir(l, 'Prefiero hablar con una persona'); D.views.lead.trasChat(l); };
+D.act.waCliente = () => { const l = D.store.lead(D.views.lead.id()), i = document.getElementById('waCliente'); D.agente.recibir(l, i.value); D.views.lead.trasChat(l); };
+D.act.waEquipo = () => { const l = D.store.lead(D.views.lead.id()), i = document.getElementById('waEquipo'); D.agente.escribirEquipo(l, i.value); D.views.lead.trasChat(l); };
+D.act.waSeguimiento = () => { const l = D.store.lead(D.views.lead.id()); D.agente.seguimiento(l); D.views.lead.trasChat(l); };

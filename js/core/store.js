@@ -16,7 +16,7 @@ D.MOTIVOS_INVALIDO = ['Datos incorrectos', 'No necesita el servicio', 'No locali
 D.MAX_INTENTOS = 3;
 
 D.store = (function () {
-  const KEY = 'doiser-gestor-demo-v3';
+  const KEY = 'doiser-gestor-demo-v4';
   let state = null;
 
   function vacio() {
@@ -25,7 +25,7 @@ D.store = (function () {
       servicios: D.u.copia(D.SEED_SERVICIOS),
       proveedores: D.u.copia(D.SEED_PROVEEDORES),
       pesos: D.u.copia(D.SEED_PESOS),
-      config: { modoAuto: false, whatsapp: true, waBienvenida: true, usuario: 'Dani' },
+      config: { modoAuto: false, whatsapp: true, waBienvenida: true, cierreAuto: true, agente: true, usuario: 'Dani' },
       leads: [], facturas: [],
       seq: { lead: 1000, factura: 0 }
     };
@@ -47,6 +47,7 @@ D.store = (function () {
     state = vacio();
     D.demo.generar(state);
     D.ghl.generar(state);
+    D.agente.demo(state);
     guardar();
     return state;
   }
@@ -176,7 +177,8 @@ D.ops = (function () {
   }
 
   // Primer WhatsApp al entrar el lead (texto provisional, pendiente de definir).
-  function bienvenida(lead) {
+  function bienvenida(lead, opts = {}) {
+    if (!opts.historico && D.agente.iniciar(lead)) return;
     if (!st().config.waBienvenida || !u.telefonoValido(lead.contacto.telefono)) return;
     const s = D.store.servicio(lead.servicio);
     lead.mensajes.push({

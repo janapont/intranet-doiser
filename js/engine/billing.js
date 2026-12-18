@@ -48,7 +48,8 @@ D.billing = (function () {
       const f = {
         id: numero, numero, mes: ym, proveedorId: b.proveedor.id, fecha: new Date().toISOString(),
         base: b.base, iva: b.iva, total: b.total, lineas: b.cobrables.length,
-        estado: 'emitida', pago: b.proveedor.pago, holded: payloadHolded(b, ym, numero)
+        estado: 'emitida', pago: b.proveedor.pago, holded: payloadHolded(b, ym, numero),
+        detalle: b.cobrables.map(({ lead, envio }) => ({ leadId: lead.id, cliente: `${lead.contacto.nombre} ${lead.contacto.apellidos}`, servicio: lead.servicio, fecha: envio.fecha, precio: envio.precio }))
       };
       for (const { envio } of b.cobrables) { envio.facturaId = numero; }
       for (const { envio } of b.items) if (!envio.facturaId) envio.facturaId = 'gratis';
@@ -58,5 +59,42 @@ D.billing = (function () {
     return creadas;
   }
 
-  return { pendientes, emitir, IVA };
+  // GoCardless: un cobro por factura contra el mandato SEPA del proveedor.
+  // Formato orientativo de POST /payments (importe en céntimos).
+  function payloadGoCardless(f) {
+    const fecha = new Date(); fecha.setDate(fecha.getDate() + 3);
+    return {
+      payments: {
+        amount: Math.round(f.total * 100), currency: 'EUR', charge_date: fecha.toISOString().slice(0, 10),
+        description: `Factura ${f.numero}`, metadata: { factura: f.numero },
+        links: { mandate: 'MD' + f.proveedorId.toUpperCase() + '000' }
+      }
+    };
+  }
+
+  // Lanza los cobros por domiciliación de las facturas emitidas que se cobran con GoCardless.
+  function cobrar(state, facturas) {
+    const lanzadas = [];
+    for (const f of facturas) {
+      if (f.pago !== 'GoCardless' || !['emitida', 'devuelta'].includes(f.estado)) continue;
+      f.gocardless = Object.assign(payloadGoCardless(f), { id: 'PM' + Math.random().toString(36).slice(2, 10).toUpperCase(), status: 'pending_submission' });
+      f.estado = 'cobro'; f.motivo = '';
+      lanzadas.push(f);
+    }
+    return lanzadas;
+  }
+
+  // Simula la respuesta de GoCardless unos días después: cobrado o devuelto.
+  // En producción llega por webhook (eventos payments.paid_out / payments.failed).
+  function resolverCobros(state) {
+    let ok = 0, ko = 0;
+    for (const f of state.facturas.filter(x => x.estado === 'cobro')) {
+      const p = state.proveedores.find(x => x.id === f.proveedorId);
+      if (p && p.cobro !== 'ok') { f.estado = 'devuelta'; f.gocardless.status = 'failed'; f.motivo = 'Devuelto por el banco (fondos insuficientes)'; ko++; }
+      else { f.estado = 'cobrada'; f.gocardless.status = 'paid_out'; f.cobrada = new Date().toISOString(); ok++; }
+    }
+    return { ok, ko };
+  }
+
+  return { pendientes, emitir, cobrar, resolverCobros, payloadGoCardless, IVA };
 })();

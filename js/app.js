@@ -44,6 +44,7 @@ D.render = function () {
   const main = document.getElementById('main');
   main.innerHTML = v.render(param);
   if (v.after) v.after(param);
+  const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;
 };
 
 document.addEventListener('click', e => {
@@ -63,6 +64,11 @@ document.addEventListener('click', e => {
   if (tr && !e.target.closest('a,button,input,select')) D.go(tr.dataset.href);
 });
 
+// Enter en un campo con data-enter lanza su acción.
+document.addEventListener('keydown', e => {
+  const el = e.target.closest('[data-enter]');
+  if (el && e.key === 'Enter') { e.preventDefault(); D.act[el.dataset.enter]?.(el, e); }
+});
 window.addEventListener('hashchange', () => { D.ui.cerrarModal(); D.render(); window.scrollTo(0, 0); });
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('version').textContent = `v${D.VERSION.num} · ${D.VERSION.fecha}`;

@@ -20,6 +20,7 @@ D.views.bandeja = {
       if (l.estado === 'pendiente') return `<span class="sub">${u.esc(l.rellamar || '')}</span>`;
       if (l.estado === 'enviado') { const e = l.envios.filter(x => x.estado === 'enviado'); return `<span class="sub">${e.length} prov. · ${Math.round(e.reduce((a, x) => a + x.precio, 0))}€</span>`; }
       if (l.estado === 'invalido') return `<span class="sub">${u.esc(l.motivoInvalido)}</span>`;
+      if (l.agente && l.estado === 'nuevo') { const [t, c] = D.agente.ESTADOS[l.agente.estado] || ['', 'grey']; return `<span class="pill p-${c}">WhatsApp · ${t}</span>`; }
       if ((l.avisos || []).length) return `<span class="pill p-amber">${u.esc(l.avisos[0])}</span>`;
       return '';
     };

@@ -60,3 +60,15 @@ en «Por enviar»; si no, con un aviso de lo que falta.
 
 En producción: workflow de GoHighLevel con disparador «Pipeline stage changed» → acción «Webhook»
 a `/gestor/api/webhook/ghl`, que crea el lead (y la fila en Contacto_Lead mientras convivan).
+
+## Facturación automática y asistente de WhatsApp (v0.7)
+
+- **Facturación** (`js/engine/billing.js`, `js/views/facturacion.js`): «Crear facturas y cobrar» hace lo que
+  haría solo el cierre del día 1 (ajuste «Facturar y cobrar el día 1 de cada mes»): crea una factura por
+  proveedor en Holded y lanza el cobro SEPA en GoCardless. Estados: En Holded → Cobrando → Cobrada / Devuelta.
+  Cada factura muestra la vista previa, los leads incluidos y lo que se envía a Holded y a GoCardless.
+- **Asistente de WhatsApp** (`js/engine/agente.js`): al entrar un lead de Meta, web o Google, escribe con una
+  plantilla, hace las preguntas que faltan (tipo de cliente, provincia y las del servicio), envía hasta 2
+  recordatorios, pasa a una persona si el cliente lo pide y, al acabar, deja resumen y puntuación y el lead
+  cualificado. También hace el seguimiento a los 7 días del envío. En la ficha, «Simular cliente» hace de cliente.
+  En producción: WhatsApp Cloud API + un modelo de IA para interpretar respuestas libres.
