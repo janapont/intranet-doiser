@@ -31,8 +31,10 @@ D.agente = (function () {
     return qs.slice(0, MAX_PREGUNTAS);
   }
 
-  function iniciar(l) {
-    if (st().config.agente === false || !u.telefonoValido(l.contacto.telefono)) return false;
+  // Solo cuando WhatsApp va directo (fase 2); en la fase 1 los WhatsApp salen de GoHighLevel.
+  function iniciar(l, forzar) {
+    if (!forzar && (st().config.via !== 'directo' || st().config.agente === false)) return false;
+    if (!u.telefonoValido(l.contacto.telefono)) return false;
     const s = D.store.servicio(l.servicio);
     l.chat = [];
     l.agente = { estado: 'esperando', recordatorios: 0, pregunta: null, inicio: new Date().toISOString() };
@@ -207,7 +209,7 @@ D.agente = (function () {
       l.historial.forEach(h => { h.fecha = l.creado; });
       l.responsable = 'Dani';
       state.leads.unshift(l);
-      if (!iniciar(l)) return;
+      if (!iniciar(l, true)) return;
       l.agente.inicio = l.chat[0].fecha = l.creado;
       if (i === 0) { recibir(l, 'Sí, dime'); for (let k = 0; k < 8 && l.agente.estado === 'conversando'; k++) recibir(l, respuestaSimulada(l)); }
       else if (i === 1) { recibir(l, 'Vale'); recibir(l, respuestaSimulada(l)); }

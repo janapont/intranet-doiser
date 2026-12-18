@@ -7,6 +7,7 @@ D.views.entrada = {
     const st = D.store.get(), u = D.u, f = this.fuente;
     const s = D.store.servicio(this.servicio);
     const ult = this.ultimo && D.store.lead(this.ultimo);
+    const ultG = this.ultimoGhl && st.ghl.ops.find(o => o.id === this.ultimoGhl);
     const selServ = `<select data-change="entradaServicio" style="width:auto">${st.servicios.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${u.esc(x.nombre)}</option>`).join('')}</select>`;
     const qMeta = f === 'meta' ? s.preguntas.find(x => ['que_eres', 'sector', 'negocio', 'tipo_web'].includes(x.id)) : null;
 
@@ -37,6 +38,9 @@ D.views.entrada = {
         <span><span class="pill p-green">Recibido</span> &nbsp;<b>${u.esc(ult.contacto.nombre)} ${u.esc(ult.contacto.apellidos)}</b> <span class="muted">· ${u.esc(D.store.servicio(ult.servicio)?.nombre || '')}</span>
         ${(ult.avisos || []).length ? `<span class="pill p-amber" style="margin-left:6px">${u.esc(ult.avisos.join(' · '))}</span>` : ''}</span>
         <a class="btn" href="#lead-${ult.id}">Abrir</a></div>` : ''}
+      ${ultG ? `<div class="card row" style="justify-content:space-between;padding:14px 20px">
+        <span><span class="pill p-green">Recibido en GoHighLevel</span> &nbsp;<b>${u.esc(ultG.nombre)} ${u.esc(ultG.apellidos)}</b> <span class="muted">· ${u.esc(ultG.workflow)}</span></span>
+        <a class="btn" href="#ghl">Ver</a></div>` : ''}
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:20px">
           <span class="muted">${f === 'web' ? 'Página' : f === 'meta' ? 'Anuncio' : 'Campaña'} ${selServ}</span>
@@ -69,6 +73,12 @@ D.act.entradaEnviar = () => {
   const d = v.datos();
   if (!d.nombre || !d.telefono) { D.ui.toast('Nombre y teléfono son obligatorios'); return; }
   if (v.fuente === 'web' && !d.rgpd) { D.ui.toast('Hay que aceptar la política de datos'); return; }
+  // Fase 1: los leads de Meta siguen entrando por GoHighLevel.
+  if (v.fuente === 'meta' && st.config.via !== 'directo') {
+    const op = D.ghl.nuevoDesdeMeta(st, d, D.store.servicio(v.servicio));
+    D.store.guardar(); v.ultimo = null; v.ultimoGhl = op.id; D.render(); return;
+  }
+  v.ultimoGhl = null;
   const lead = D.ingest.recibir(v.fuente, D.demo.payload(v.fuente, d, D.store.servicio(v.servicio)), st);
   lead.responsable = st.config.usuario;
   D.ops.bienvenida(lead);

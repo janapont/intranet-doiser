@@ -4,37 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doiser · Gestor de leads (prototipo)</title>
-<link rel="stylesheet" href="css/app.css?v=0.7">
+<link rel="stylesheet" href="css/app.css?v=0.8">
 </head>
 <body>
+<header class="ibar">
+  <div class="ilogo">doiser<span>•</span> <em>intranet</em></div>
+  <nav class="itabs">
+    <a data-action="intranetVieja">Contactos</a>
+    <a data-action="intranetVieja">Empresas</a>
+    <a data-action="intranetVieja">Cuadros de mando</a>
+    <a data-action="intranetVieja">Contenidos web</a>
+    <a class="on" href="#resumen">Gestor de leads <b>nuevo</b></a>
+  </nav>
+  <div class="iuser" id="iuser"></div>
+</header>
 <div class="app">
   <aside class="side">
-    <div class="logo">doiser<span>•</span></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot">Demo · datos ficticios<br><span id="version"></span></div>
   </aside>
   <main class="main" id="main"></main>
 </div>
 <!-- Orden de carga: datos → utilidades → motor → estado → pantallas → arranque -->
-<script src="js/version.js?v=0.7"></script>
-<script src="js/data/provincias.js?v=0.7"></script>
-<script src="js/data/seed.js?v=0.7"></script>
-<script src="js/core/util.js?v=0.7"></script>
-<script src="js/engine/ingest.js?v=0.7"></script>
-<script src="js/engine/matching.js?v=0.7"></script>
-<script src="js/engine/billing.js?v=0.7"></script>
-<script src="js/engine/agente.js?v=0.7"></script>
-<script src="js/data/demo.js?v=0.7"></script>
-<script src="js/data/ghl.js?v=0.7"></script>
-<script src="js/core/store.js?v=0.7"></script>
-<script src="js/views/resumen.js?v=0.7"></script>
-<script src="js/views/entrada.js?v=0.7"></script>
-<script src="js/views/ghl.js?v=0.7"></script>
-<script src="js/views/bandeja.js?v=0.7"></script>
-<script src="js/views/lead.js?v=0.7"></script>
-<script src="js/views/proveedores.js?v=0.7"></script>
-<script src="js/views/facturacion.js?v=0.7"></script>
-<script src="js/views/config.js?v=0.7"></script>
-<script src="js/app.js?v=0.7"></script>
+<script src="js/version.js?v=0.8"></script>
+<script src="js/data/provincias.js?v=0.8"></script>
+<script src="js/data/seed.js?v=0.8"></script>
+<script src="js/core/util.js?v=0.8"></script>
+<script src="js/engine/ingest.js?v=0.8"></script>
+<script src="js/engine/matching.js?v=0.8"></script>
+<script src="js/engine/billing.js?v=0.8"></script>
+<script src="js/engine/agente.js?v=0.8"></script>
+<script src="js/data/demo.js?v=0.8"></script>
+<script src="js/data/ghl.js?v=0.8"></script>
+<script src="js/core/store.js?v=0.8"></script>
+<script src="js/views/resumen.js?v=0.8"></script>
+<script src="js/views/entrada.js?v=0.8"></script>
+<script src="js/views/ghl.js?v=0.8"></script>
+<script src="js/views/bandeja.js?v=0.8"></script>
+<script src="js/views/lead.js?v=0.8"></script>
+<script src="js/views/proveedores.js?v=0.8"></script>
+<script src="js/views/facturacion.js?v=0.8"></script>
+<script src="js/views/config.js?v=0.8"></script>
+<script src="js/app.js?v=0.8"></script>
 </body>
 </html>

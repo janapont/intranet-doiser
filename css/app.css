@@ -16,8 +16,8 @@ h2 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 14px; }
 .muted { color: var(--muted); } .small { font-size: 12.5px; }
 
 /* Layout */
-.app { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
-.side { background: var(--card); border-right: 1px solid var(--line); padding: 22px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.app { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - 56px); }
+.side { background: var(--card); border-right: 1px solid var(--line); padding: 18px 14px; position: sticky; top: 56px; height: calc(100vh - 56px); display: flex; flex-direction: column; }
 .logo { font-size: 26px; font-weight: 700; color: var(--blue); letter-spacing: -.03em; padding: 0 10px 22px; }
 .logo span { color: var(--coral); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
@@ -196,3 +196,27 @@ pre.json { background: #14232c; color: #d6eef9; padding: 12px; border-radius: 10
 .sim .btn { padding: 6px 10px; font-size: 13px; }
 .chat-in { flex-wrap: nowrap; margin-top: 8px; }
 .chat-in input { flex: 1; }
+
+/* Barra de la intranet: el gestor es un apartado más */
+.ibar { position: sticky; top: 0; z-index: 20; height: 56px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 28px; padding: 0 24px; }
+.ilogo { font-size: 21px; font-weight: 700; color: var(--blue); letter-spacing: -.03em; white-space: nowrap; }
+.ilogo span { color: var(--coral); }
+.ilogo em { font-style: normal; font-weight: 500; font-size: 13px; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
+.itabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+.itabs a { padding: 7px 12px; border-radius: 9px; color: #6c787e; font-weight: 500; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.itabs a:hover { background: var(--bg); }
+.itabs a.on { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.itabs a b { font-size: 10.5px; font-weight: 700; color: #fff; background: var(--coral); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; text-transform: uppercase; letter-spacing: .03em; }
+.iuser { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13.5px; white-space: nowrap; }
+.avatar.sm { width: 28px; height: 28px; font-size: 12px; }
+
+/* Fase 1: GoHighLevel → gestor */
+.brow { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 11px 6px; border-top: 1px solid var(--line); color: inherit; border-radius: 8px; }
+.brow:first-of-type { border-top: 0; }
+a.brow:hover { background: #fafbfc; }
+.brow .click { cursor: pointer; }
+.brow .btn { padding: 6px 11px; font-size: 13px; }
+.brow.fresh { animation: fresh 2.4s ease-out; }
+@keyframes fresh { 0% { background: var(--green-soft); } 70% { background: var(--green-soft); } 100% { background: transparent; } }
+.crow { display: grid; grid-template-columns: 1fr auto 90px; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.crow:first-of-type { border-top: 0; } .crow .pill { justify-self: end; }

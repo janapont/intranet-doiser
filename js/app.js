@@ -28,7 +28,11 @@ D.ui = {
 };
 D.act.cerrarModal = () => D.ui.cerrarModal();
 
-D.nav = [['resumen', 'Inicio'], ['bandeja', 'Leads'], ['entrada', 'Nuevo lead'], ['ghl', 'GoHighLevel'], ['proveedores', 'Proveedores'], ['facturacion', 'Facturación'], ['config', 'Ajustes']];
+// GoHighLevel solo aparece mientras Meta y WhatsApp lleguen a través de él.
+D.navItems = () => [['resumen', 'Inicio'], ['bandeja', 'Leads'], ['entrada', 'Nuevo lead']]
+  .concat(D.store.get().config.via === 'directo' ? [] : [['ghl', 'GoHighLevel']])
+  .concat([['proveedores', 'Proveedores'], ['facturacion', 'Facturación'], ['config', 'Ajustes']]);
+D.act.intranetVieja = () => D.ui.toast('Apartado actual de la intranet, sin cambios');
 
 D.go = function (hash) { if (location.hash === hash) D.render(); else location.hash = hash; };
 
@@ -38,7 +42,8 @@ D.render = function () {
   const st = D.store.get();
   const pendientes = st.leads.filter(l => ['nuevo', 'no_contesta', 'pendiente', 'cualificado'].includes(l.estado)).length;
   const activa = vista === 'lead' ? 'bandeja' : vista;
-  document.getElementById('nav').innerHTML = D.nav.map(([k, t]) =>
+  document.getElementById('iuser').innerHTML = `<span class="avatar sm">${st.config.usuario[0]}</span>${st.config.usuario}`;
+  document.getElementById('nav').innerHTML = D.navItems().map(([k, t]) =>
     `<a href="#${k}" class="${activa === k ? 'on' : ''}">${t}${k === 'bandeja' && pendientes ? `<span class="cnt">${pendientes}</span>` : ''}</a>`).join('');
   const v = D.views[vista] || D.views.resumen;
   const main = document.getElementById('main');

@@ -119,7 +119,7 @@ D.ingest = (function () {
       if (v !== undefined && v !== '') l.respuestas[q.id] = q.tipo === 'number' ? Number(v) || '' : v;
     }
     l.comentario = p['Notas'] || '';
-    l.ghl = { contactId: p.contact_id, etapa: p.pipleline_stage };
+    l.ghl = { contactId: p.contact_id, etapa: p.pipeline_stage || p.pipleline_stage };
     l.contactado = true; // ya lo ha llamado el equipo en GoHighLevel
     l.creado = new Date().toISOString();
     l.utm = { source: 'facebook', medium: 'paid', campaign: l.campana };

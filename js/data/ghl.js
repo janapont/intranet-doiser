@@ -9,18 +9,8 @@ D.GHL = {
   ETAPAS: ['Nuevo', 'Contactado', 'No contesta', 'Pendiente', 'Seguimiento', 'Ganado', 'Perdidos', 'Enviar lead a la intranet'],
   ETAPA_INTRANET: 'Enviar lead a la intranet',
   TAMANOS: ['', 'Solo yo', '2-5', '6-10', '11-49', '50-249', '250 o más'],
-  // Campos del contacto de GoHighLevel → campo de la intranet actual (tabla Contacto_Lead).
-  MAPEO_INTRANET: [
-    ['Nombre / Apellidos', 'Nombre y apellidos'],
-    ['Teléfono', 'Teléfono'],
-    ['Email', 'Email'],
-    ['Categoria', 'Subcategoría'],
-    ['Provincia', 'Provincia'],
-    ['Tipo de cliente', 'Tipo de cliente'],
-    ['Tamaño', 'Tamaño de empresa'],
-    ['Preguntas del servicio', 'Comentario (respuestas)'],
-    ['Origen del formulario', 'Origen: «El usuario desde Facebook»']
-  ]
+  // Etapas en las que el equipo ya ha hablado con el cliente.
+  TRATADAS: ['Contactado', 'Seguimiento', 'Ganado']
 };
 
 D.ghl = (function () {
@@ -69,7 +59,7 @@ D.ghl = (function () {
   }
 
   // Payload del webhook de un workflow de GoHighLevel: datos del contacto, campos personalizados
-  // por nombre y datos de la oportunidad (el campo «pipleline_stage» lo escribe así GoHighLevel).
+  // por nombre y datos de la oportunidad.
   function payload(op, state) {
     const s = state.servicios.find(x => x.id === op.campos.categoria);
     const p = {
@@ -85,7 +75,7 @@ D.ghl = (function () {
       'Tamaño': op.campos.tamano,
       'Notas': op.notas,
       pipeline_name: D.GHL.PIPELINE,
-      pipleline_stage: op.etapa,
+      pipeline_stage: op.etapa,
       opportunity_name: `${op.nombre} ${op.apellidos} – ${s ? s.nombre : ''}`,
       opportunity_source: op.workflow,
       workflow: { id: 'wf_enviar_intranet', name: 'Enviar lead a la intranet' }
@@ -94,5 +84,19 @@ D.ghl = (function () {
     return p;
   }
 
-  return { generar, payload };
+  // Un lead de Meta entra en GoHighLevel (como hoy, por el workflow «Nuevo lead – línea»).
+  function nuevoDesdeMeta(state, d, s) {
+    const op = {
+      id: 'ghl' + (state.ghl.ops.length + 1) + Date.now().toString(36).slice(-3),
+      contactId: 'c' + Math.random().toString(36).slice(2, 9),
+      nombre: d.nombre, apellidos: d.apellidos, telefono: d.telefono, email: d.email,
+      workflow: 'Nuevo lead – ' + s.nombre, etapa: 'Nuevo', creado: new Date().toISOString(),
+      campos: { categoria: s.id, provincia: '', tipoCliente: '', tamano: '' },
+      respuestas: Object.assign({}, d.extra || {}), notas: d.comentario || '', intranetId: null
+    };
+    state.ghl.ops.push(op);
+    return op;
+  }
+
+  return { generar, payload, nuevoDesdeMeta };
 })();

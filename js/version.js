@@ -1,3 +1,3 @@
 // Versión visible en la app. Se actualiza en cada cambio publicado.
 window.D = window.D || {};
-D.VERSION = { num: '0.7', fecha: '18/12/2026 15:58' };
+D.VERSION = { num: '0.8', fecha: '18/12/2026 16:17' };

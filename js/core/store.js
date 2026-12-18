@@ -25,7 +25,7 @@ D.store = (function () {
       servicios: D.u.copia(D.SEED_SERVICIOS),
       proveedores: D.u.copia(D.SEED_PROVEEDORES),
       pesos: D.u.copia(D.SEED_PESOS),
-      config: { modoAuto: false, whatsapp: true, waBienvenida: true, cierreAuto: true, agente: true, usuario: 'Dani' },
+      config: { modoAuto: false, whatsapp: true, waBienvenida: true, cierreAuto: true, agente: true, via: 'ghl', usuario: 'Dani' },
       leads: [], facturas: [],
       seq: { lead: 1000, factura: 0 }
     };
@@ -269,6 +269,7 @@ D.ops = (function () {
     }
     st().leads.unshift(lead);
     op.intranetId = lead.id;
+    op.pasado = lead.creado;
     st().ghl.enviados = (st().ghl.enviados || 0) + 1;
     D.store.guardar();
     return { lead, faltan };
