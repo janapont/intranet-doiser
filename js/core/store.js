@@ -16,7 +16,7 @@ D.MOTIVOS_INVALIDO = ['Datos incorrectos', 'No necesita el servicio', 'No locali
 D.MAX_INTENTOS = 3;
 
 D.store = (function () {
-  const KEY = 'doiser-gestor-demo-v4';
+  const KEY = 'doiser-gestor-demo-v5';
   let state = null;
 
   function vacio() {
@@ -25,7 +25,7 @@ D.store = (function () {
       servicios: D.u.copia(D.SEED_SERVICIOS),
       proveedores: D.u.copia(D.SEED_PROVEEDORES),
       pesos: D.u.copia(D.SEED_PESOS),
-      config: { modoAuto: false, whatsapp: true, waBienvenida: true, cierreAuto: true, agente: true, via: 'ghl', usuario: 'Dani' },
+      config: { modoAuto: false, whatsapp: true, waBienvenida: true, cierreAuto: true, agente: true, via: 'ghl', usuario: 'Admin' },
       leads: [], facturas: [],
       seq: { lead: 1000, factura: 0 }
     };

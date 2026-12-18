@@ -90,7 +90,7 @@ D.demo = (function () {
       const lead = D.ingest.recibir(fuente, payload(fuente, d, s), state);
       lead.creado = fecha.toISOString();
       lead.historial.forEach(h => { h.fecha = lead.creado; });
-      lead.responsable = elegir(rnd, [['Dani', 1], ['Joan', 1], ['Marcel', 1]]);
+      lead.responsable = 'Admin';
       lead._perfil = { tipo, empresa: d.empresa };
       D.ops.bienvenida(lead, { historico: true });
       state.leads.push(lead);

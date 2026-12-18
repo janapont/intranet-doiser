@@ -207,7 +207,7 @@ D.agente = (function () {
       const l = D.ingest.recibir('meta', D.demo.payload('meta', d, s), state);
       l.creado = new Date(Date.now() - (i + 1) * 23 * 60000).toISOString();
       l.historial.forEach(h => { h.fecha = l.creado; });
-      l.responsable = 'Dani';
+      l.responsable = 'Admin';
       state.leads.unshift(l);
       if (!iniciar(l, true)) return;
       l.agente.inicio = l.chat[0].fecha = l.creado;
